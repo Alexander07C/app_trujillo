@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:app_trujillo/core/theme/app_theme.dart';
@@ -12,10 +13,12 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
 
-  // Configura notificaciones en background
-  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  if (!kIsWeb) {
+    await Firebase.initializeApp();
+    // Configura notificaciones en background
+    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  }
 
   runApp(const AppTrujillo());
 }
@@ -35,6 +38,7 @@ class _AppTrujilloState extends State<AppTrujillo> {
   }
 
   void _configurarNotificaciones() async {
+    if (kIsWeb) return;
     final messaging = FirebaseMessaging.instance;
 
     // Pedir permisos
